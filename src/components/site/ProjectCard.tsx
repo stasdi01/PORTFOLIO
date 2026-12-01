@@ -56,6 +56,12 @@ export function ProjectCard({ project, className = "" }: Props) {
           ) : null}
         </div>
 
+        {project.award ? (
+          <p className="mb-4 self-start rounded-full border border-amber-500/30 bg-amber-500/20 px-3 py-1 text-xs font-medium text-amber-400">
+            {project.award}
+          </p>
+        ) : null}
+
         <p className="mb-4 text-foreground/60">{project.tagline}</p>
 
         <div className="mb-4 flex flex-wrap gap-2">

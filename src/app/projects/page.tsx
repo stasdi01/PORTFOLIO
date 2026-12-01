@@ -23,7 +23,7 @@ export default function ProjectsPage() {
         </div>
 
         <p className="mt-8 max-w-2xl text-base text-foreground/60 md:text-lg">
-          Everything I&rsquo;ve built end to end. Two are live in production,
+          Everything I&rsquo;ve built end to end. Three are live in production,
           and the rest came together along the way.
         </p>
 

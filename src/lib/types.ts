@@ -35,6 +35,8 @@ export type Project = {
   year?: string;
   /** Short, true facts shown as chips (e.g. "Solo build"). Never invented metrics. */
   facts?: string[];
+  /** A prize the project won, shown as a small badge on the card. */
+  award?: string;
   liveUrl?: string;
   repoUrl?: string;
   /** Internal route to a long-form case study, if one exists. */
@@ -53,7 +55,7 @@ export type Project = {
 };
 
 /** Halo colour for a floating hero icon. Each maps to a set of CSS classes. */
-export type HeroAccent = "emerald" | "violet" | "blue" | "amber" | "teal";
+export type HeroAccent = "emerald" | "violet" | "blue" | "amber" | "teal" | "kraft";
 
 /**
  * A project rendered as a drifting icon in the hero. `iconSrc` is optional —

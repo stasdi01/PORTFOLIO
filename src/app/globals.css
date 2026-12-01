@@ -1029,6 +1029,33 @@
     color: rgba(207, 250, 254, 0.95);
   }
 
+  /* Box Optimizer's kraft brown (#b08d57). */
+  .halo-kraft {
+    background: radial-gradient(ellipse, rgba(176, 141, 87, 0.6) 0%, transparent 70%);
+  }
+
+  .icon-lit-kraft {
+    filter: drop-shadow(0 0 6px rgba(176, 141, 87, 0.3))
+      drop-shadow(0 0 16px rgba(176, 141, 87, 0.08));
+    transition: filter 0.3s ease;
+  }
+
+  .group:hover .icon-lit-kraft,
+  .group:focus-within .icon-lit-kraft {
+    filter: drop-shadow(0 0 10px rgba(176, 141, 87, 0.65))
+      drop-shadow(0 0 24px rgba(176, 141, 87, 0.24));
+  }
+
+  .monogram-kraft {
+    background: linear-gradient(
+      145deg,
+      rgba(176, 141, 87, 0.22) 0%,
+      rgba(176, 141, 87, 0.06) 100%
+    );
+    border-color: rgba(176, 141, 87, 0.45);
+    color: rgba(244, 237, 225, 0.95);
+  }
+
   /* ---------------------------------------------------------------------- *
    * Type treatments
    * ---------------------------------------------------------------------- */

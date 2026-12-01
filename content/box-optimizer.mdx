@@ -1,0 +1,159 @@
+import { QuickFacts } from "@/components/mdx/QuickFacts";
+import { ArchitectureDiagram } from "@/components/mdx/ArchitectureDiagram";
+import { ProblemFix, Part } from "@/components/mdx/ProblemFix";
+import { PullQuote } from "@/components/mdx/PullQuote";
+import { ScreenshotSlot } from "@/components/site/ScreenshotSlot";
+
+# Box Optimizer
+
+A web app that designs the best set of shipping box sizes for a small online store, using the store's own order history. It won HackNorse 2026, Luther College's first hackathon (November 20–21, 2026), where we entered it in the Sustainability track. Ahmed Mohamed and I built it as a team of two in about 24 hours. The engine is written in Rust and compiled to WebAssembly, and the interface is Next.js and TypeScript.
+
+{/* TODO(dimi): my role. What you worked on and what Ahmed worked on, 2–3 sentences. Update `role` in QuickFacts below to match. */}
+
+<QuickFacts
+  role="Two-person team with Ahmed Mohamed"
+  timeline="November 20–21, 2026 (about 24 hours)"
+  stack={["Rust", "WebAssembly", "Next.js", "TypeScript", "Three.js (react-three-fiber)", "Vercel"]}
+  links={[
+    { label: "Live", href: "https://hacknorse.vercel.app" },
+    { label: "Repo", href: "https://github.com/stasdi01/hacknorse" },
+  ]}
+/>
+
+<ScreenshotSlot
+  src="/screenshots/box-optimizer-home.png"
+  alt="Box Optimizer landing page: &quot;You're paying to ship air&quot;, with a large box next to a smaller, right-sized one"
+  url="hacknorse.vercel.app"
+  caption="The landing page. You can try the app with a sample store or upload your own order data."
+  width={2000}
+  height={1093}
+  className="my-12"
+/>
+
+## The problem
+
+Small online sellers often pick their box sizes by guesswork, so many orders ship in boxes much bigger than the items inside. That wastes cardboard and truck space. It also costs money, because carriers charge for the size of a box and not only its weight. This is called dimensional weight: if a box is big for what it weighs, you pay for its size.
+
+The apps we found for small sellers pick the best box from the boxes a seller already owns. They don't say which sizes to buy. Tools that choose a set of box sizes do exist, but they're made for large warehouses.
+
+## The idea
+
+Box Optimizer designs the set of boxes itself. Our "before" already puts every order in the cheapest of the seller's current boxes that fits, which is what those apps do. So the savings we show come on top of that.
+
+## What it does
+
+- **Designs a box set.** You choose how many sizes you want, from 1 to 8. The app picks the best set from 170 standard stock sizes, or designs fully custom ones.
+- **Checks the fit in 3D.** It works out which orders fit in which boxes. The check is careful: it can miss a packing that would work, but every "yes" comes with a real placement where no items overlap.
+- **Prices each option.** The cost of an order is shipping by dimensional or actual weight, whichever is higher, plus the box and the void fill (the material that fills the empty space).
+- **Shows the difference.** You get before and after results, and a curve of cost against the number of box sizes. You can also view any of the 50 most common order types in 3D, in its current box and its recommended one.
+- **Exports the plan.** You can download a buying list and a packing guide as CSV files, and save a printable report as a PDF from the browser.
+
+<ScreenshotSlot
+  src="/screenshots/box-optimizer-3d.png"
+  alt="3D view of an 8oz candle order: an 8 by 8 by 8 inch current box next to a smaller 9 by 6 by 5 inch recommended box"
+  url="hacknorse.vercel.app/app"
+  caption="The most common order in the sample store, one candle, in its current box and its recommended box. Both boxes are drawn at the same scale."
+  width={2000}
+  height={1070}
+  className="my-12"
+/>
+
+## Architecture & technical decisions
+
+Everything runs in the browser. The Next.js interface reads the CSV files and sends the data to a Web Worker, which runs the Rust engine as WebAssembly. There's no server and no database, so order data never leaves the user's computer. The 3D view uses react-three-fiber.
+
+<ArchitectureDiagram
+  nodes={[
+    { title: "Next.js", sub: "CSV import · results · 3D view" },
+    { title: "Web Worker", sub: "Keeps the page responsive" },
+    { title: "Rust engine", sub: "WebAssembly · fit, cost, optimizer" },
+  ]}
+  label="The Next.js interface reads CSV files and sends JSON to a Web Worker, which runs the Rust engine compiled to WebAssembly. The engine sends its report back through the worker. All three run in the browser."
+  caption="All three parts run in the browser tab. The interface and the engine exchange only JSON, and the report comes back the same way."
+/>
+
+**Choosing the boxes.** Picking the best set of boxes is a p-median (facility-location) problem. You choose a fixed number of boxes so that the total cost is as low as possible when each order uses its cheapest chosen box that fits. The engine adds boxes greedily, one at a time, then swaps boxes as long as that lowers the cost. It does this from several fixed starting points and keeps the best result. Nothing is random, so the same input always gives the same boxes.
+
+**Checking the answer.** We compared the optimizer with brute force, which tries every combination. Trying every set from the full catalog would be a much bigger search, so this check uses 25 candidate boxes. On the sample store, it tries all 300 two-box sets and all 2,300 three-box sets. The gap was 0.00% for both stock and custom sizes. The [method page](https://hacknorse.vercel.app/method) runs the same check live.
+
+**Speed.** We also wrote the fit check in pure Python and ran both versions on the same 80,427 checks, using our earlier catalog of 83 sizes. The answers were identical, and Rust was about 55× faster (14 ms against 800 ms). That test ran Rust natively, not as WebAssembly in the browser.
+
+**Tests.** The project has 44 Rust tests, 86 web unit tests, and 12 end-to-end tests. The Rust tests include property tests that try thousands of random packings. CI runs all the tests on every push to `main` and on every pull request.
+
+## Problems we hit
+
+<ProblemFix title="The optimizer sometimes missed the best answer">
+  <Part label="Problem">
+    On about 3% of small random tests, the optimizer missed the best answer that brute force found. The worst result cost 6.8% more.
+  </Part>
+
+  <Part label="Diagnosis">
+    The first version started from one greedy solution and took the first swap that helped. A swap search can get stuck: no single swap lowers the cost, but a better set still exists. With only one starting point, there was no other way to reach it.
+  </Part>
+
+  <Part label="Fix">
+    The search now takes the best swap each time, not the first one that helps. For each number of boxes, it also tries several fixed starting points and keeps the best result. This brought the misses down to 1 in 1,600 random tests, with a 1.2% gap. One starting point takes the answer for one fewer box and adds a box to it, which guarantees that more box sizes never cost more.
+  </Part>
+</ProblemFix>
+
+<ProblemFix title="Custom boxes came out long and thin">
+  <Part label="Problem">
+    For orders with several items, the custom mode sometimes designed long, thin boxes, such as 36.5 × 14 × 7 in.
+  </Part>
+
+  <Part label="Diagnosis">
+    The custom mode packed the items into a large container, then measured the space they took up. It placed items one at a time, each where the overall size grew least. Each step looked good on its own, but together they could make a long row.
+  </Part>
+
+  <Part label="Fix">
+    The engine now makes three layouts for each of these orders: the original compact one, one from the normal packing method, and one that starts near a cube and grows until the items fit. It uses the fit check to confirm each layout and keeps the box with the smallest volume.
+  </Part>
+</ProblemFix>
+
+<ProblemFix title="The first results looked weak">
+  <Part label="Problem">
+    On the sample store, the first results only went from 82% to 79% empty space, which made the app look like it barely helped.
+  </Part>
+
+  <Part label="Diagnosis">
+    There were two causes. The stock catalog had only 83 sizes, with big gaps between them, so small items jumped to boxes that were too large. The main number was also a poor fit: empty space counts the protective padding around the items, so even a perfect fit looks partly empty. As a percentage, it also doesn't show how much air is shipped.
+  </Part>
+
+  <Part label="Fix">
+    We expanded the catalog to 170 sizes, with 1-inch steps for small boxes, and added void-fill cost to the total the optimizer minimizes. We also made the volume of air shipped per year the main number. It still includes padding, but it shows how much space is actually being shipped. The void-fill number next to it leaves padding out. Empty space is still shown as a smaller number, and now goes from 82% to 78%.
+  </Part>
+</ProblemFix>
+
+## Results
+
+**These results come from a synthetic sample store, not a real business.** It has about 3,000 orders over one year. They compare 4 sizes chosen from the stock catalog with the store's 3 current boxes, on the 2,991 orders that both sets can ship:
+
+- **25% less air shipped:** from 1,250 to 934 ft³ per year.
+- **29% less void fill:** from 833 to 588 ft³ per year.
+- **11.4% lower cost** for shipping, boxes, and void fill combined.
+
+The cost result uses example shipping rates and estimated prices for boxes and void fill. Sellers can change the shipping rates and the void-fill price in the settings, and upload what they pay for their current boxes.
+
+<ScreenshotSlot
+  src="/screenshots/box-optimizer-results.png"
+  alt="Results dashboard for the synthetic sample store: air shipped down from 1,250 to 934 cubic feet per year, void fill down from 833 to 588, 11.4% lower total cost, and a chart of cost by number of box sizes"
+  url="hacknorse.vercel.app/app?sample=1"
+  caption="Results for the synthetic sample store with 4 box sizes. The curve on the right shows how the cost changes with the number of sizes."
+  width={2000}
+  height={1111}
+  className="my-12"
+/>
+
+<PullQuote>
+  More sizes never cost more, but fewer sizes can. With only two sizes, the sample store does worse than with its three current boxes. From three sizes up, it does better.
+</PullQuote>
+
+## What's next
+
+These are the next steps on the project's roadmap:
+
+- **Shopify and WooCommerce apps.** Import orders automatically and show which box to use for each one.
+- **Real carrier rates.** Use a seller's own rates, uploaded or from an API, in place of the example rates.
+- **More packing rules.** Support fragile items, items that must stay upright, and orders split across several boxes.
+- **Supplier links.** Order the recommended boxes in one click, or get quotes for custom sizes.
+- **A version for small warehouses.** Support companies that ship for several stores, and update their box sizes each season.

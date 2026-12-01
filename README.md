@@ -3,8 +3,8 @@
 Live at **[dimitrijestasic.com](https://dimitrijestasic.com)**.
 
 A fast, type-and-content-driven personal site. Single-scroll home, long-form
-case studies for DormSy and Dr Anamneza, and a résumé page. Built with Next.js (App Router), Tailwind
-CSS v4, and MDX. No CMS, no database; all copy lives in typed files under
+case studies for Box Optimizer, DormSy, and Dr Anamneza, and a résumé page.
+Built with Next.js (App Router), Tailwind CSS v4, and MDX. No CMS, no database; all copy lives in typed files under
 `/content`.
 
 ## Run locally
@@ -34,6 +34,7 @@ touching JSX.
 | `content/experience.ts` | Roles at Mayo Clinic and SkyIT. Dates are real; bullets are placeholders. |
 | `content/about.ts` | The short About paragraphs. |
 | `content/resume.ts` | The `/resume` page. Mirrors `public/resume.pdf` word for word. |
+| `content/box-optimizer.mdx` | The Box Optimizer case study (HackNorse 2026 winner), built from the same components. |
 | `content/dormsy.mdx` | The full DormSy case study. Prose is Markdown; the boxed sections are React components imported at the top of the file. |
 | `content/dr-anamneza.mdx` | The Dr Anamneza case study, built from the same components plus `PhoneScreens` for the mobile screenshots. |
 
@@ -111,6 +112,14 @@ Search the codebase for `TODO(dimi)` to jump to each. Grouped by file:
       (1–2 sentences, replaces the Problem part of that entry).
 - [ ] Optional: add a screenshot of the pre-visit brief. It needs an account
       with an active trial, since the brief is locked once the trial ends.
+
+**`content/box-optimizer.mdx`**
+- [x] Project card with winner badge, case study, screenshots, share card, and
+      sitemap entry added; featured on the home page in place of TipLiga.
+- [ ] My role: what you worked on and what Ahmed worked on (2–3 sentences),
+      then update `role` in QuickFacts to match.
+- [ ] Optional: add a hero icon (`public/icons/box-optimizer.png`) to replace
+      the "BO" tile.
 
 **`content/skills.ts`**
 - [x] Education (B.A. Computer Science, 2023–2027) and Technical Skills from the résumé.

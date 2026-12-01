@@ -23,6 +23,7 @@ const haloClass: Record<HeroAccent, string> = {
   blue: "halo-blue",
   amber: "halo-amber",
   teal: "halo-teal",
+  kraft: "halo-kraft",
 };
 
 const litClass: Record<HeroAccent, string> = {
@@ -31,6 +32,7 @@ const litClass: Record<HeroAccent, string> = {
   blue: "icon-lit-blue",
   amber: "icon-lit-amber",
   teal: "icon-lit-teal",
+  kraft: "icon-lit-kraft",
 };
 
 const monogramClass: Record<HeroAccent, string> = {
@@ -39,6 +41,7 @@ const monogramClass: Record<HeroAccent, string> = {
   blue: "monogram-blue",
   amber: "monogram-amber",
   teal: "monogram-teal",
+  kraft: "monogram-kraft",
 };
 
 type Props = {

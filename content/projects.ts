@@ -1,11 +1,56 @@
 import type { Project } from "@/lib/types";
 
-// Real projects. DormSy is the flagship (first card); DormSy and Dr Anamneza
-// each have a case study.
+// Real projects. Box Optimizer, the hackathon winner, is the first card; Box
+// Optimizer, DormSy, and Dr Anamneza each have a case study.
 //
 // TODO(dimi): drop 80x80 transparent PNGs under /public/icons and point each
 // `hero.iconSrc` at one to replace the monogram tiles floating in the hero.
 export const projects: Project[] = [
+  {
+    name: "Box Optimizer",
+    slug: "box-optimizer",
+    year: "2026",
+    award: "Winner · HackNorse 2026",
+    tagline:
+      "Small online sellers pick shipping box sizes by guesswork, so they pay to ship air. Box Optimizer designs the best set of box sizes from a store's own order history.",
+    stack: [
+      "Rust",
+      "WebAssembly",
+      "Next.js",
+      "TypeScript",
+      "Three.js",
+      "Vercel",
+    ],
+    status: "Completed",
+    facts: ["Two-person team", "Built in 24 hours", "Runs in the browser"],
+    caseStudyUrl: "/projects/box-optimizer",
+    liveUrl: "https://hacknorse.vercel.app",
+    repoUrl: "https://github.com/stasdi01/hacknorse",
+    screenshot: {
+      src: "/screenshots/box-optimizer-home.png",
+      alt: "Box Optimizer landing page: \"You're paying to ship air\", with a large box next to a smaller, right-sized one",
+      url: "hacknorse.vercel.app",
+      width: 2000,
+      height: 1093,
+    },
+    hero: {
+      // TODO(dimi): set iconSrc: "/icons/box-optimizer.png" (80x80 transparent PNG).
+      monogram: "BO",
+      accent: "kraft",
+      // Beside the text rather than in a corner, so it needs the lg gutter.
+      position: "top-[46%] left-[3%] max-lg:invisible",
+      parallaxFactor: -14,
+      drift: {
+        y: -8,
+        yDuration: 5.9,
+        yRepeatDelay: 0.5,
+        x: 8,
+        xDuration: 7.1,
+        xRepeatDelay: 0.8,
+        delay: 0.4,
+      },
+    },
+  },
   {
     name: "DormSy",
     slug: "dormsy",
@@ -188,9 +233,9 @@ export const projects: Project[] = [
   },
 ];
 
-const homeSlugs = ["dormsy", "dr-anamneza", "tipliga"];
+const homeSlugs = ["box-optimizer", "dormsy", "dr-anamneza"];
 
-/** The three cards shown on the home page, flagship first. */
+/** The three cards shown on the home page, in the order they appear above. */
 export const featuredProjects = projects.filter((project) =>
   homeSlugs.includes(project.slug),
 );
