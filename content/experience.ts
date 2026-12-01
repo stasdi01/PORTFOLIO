@@ -41,7 +41,7 @@ export const experience: Experience[] = [
     logoTone: "light",
     tags: ["React", "FastAPI", "DICOM", "JWT", "RBAC"],
     bullets: [
-      "Built a browser-based DICOM PHI anonymizer applying 300+ de-identification rules per HIPAA standards.",
+      "Built a browser-based DICOM PHI anonymizer with a 270-tag HIPAA de-identification engine and 3 rulesets.",
       "Extended the open-source OHIF medical imaging viewer with a custom React radiology assessment panel.",
       "Developed a FastAPI and React user-management system with JWT auth, RBAC, and multi-tenant data isolation.",
     ],
