@@ -92,6 +92,7 @@ export function Hero() {
             key={project.slug}
             name={project.name}
             status={project.status}
+            award={project.award}
             href={project.caseStudyUrl ?? `/projects#${project.slug}`}
             hero={project.hero}
             springX={springX}

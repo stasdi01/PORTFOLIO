@@ -1,6 +1,6 @@
 // The three marks the site links with: GitHub, LinkedIn, and the résumé. Kept
 // as local SVGs so the chrome needs no icon dependency (react-icons is used
-// only for the brand glyphs in the skills grid). Each accepts the standard SVG
+// only for the skills grid and hero tile glyphs). Each accepts the standard SVG
 // props, so callers set size via className and colour via currentColor.
 
 type IconProps = React.SVGProps<SVGSVGElement>;

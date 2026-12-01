@@ -5,7 +5,7 @@ import { BackLink } from "@/components/site/BackLink";
 export const metadata: Metadata = {
   title: "Box Optimizer: Case Study",
   description:
-    "How we built Box Optimizer, the HackNorse 2026 winner: a Rust and WebAssembly app that designs the best set of shipping box sizes from a store's own order history.",
+    "How we built Box Optimizer, which took first place at HackNorse 2026: a Rust and WebAssembly app that designs the best set of shipping box sizes from a store's own order history.",
 };
 
 export default function BoxOptimizerCaseStudy() {

@@ -8,7 +8,14 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
-import type { HeroAccent, HeroIcon, ProjectStatus } from "@/lib/types";
+import type { IconType } from "react-icons";
+import { TbPackage } from "react-icons/tb";
+import type {
+  HeroAccent,
+  HeroGlyph,
+  HeroIcon,
+  ProjectStatus,
+} from "@/lib/types";
 
 const statusStyles: Record<ProjectStatus, string> = {
   Active: "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30",
@@ -44,9 +51,15 @@ const monogramClass: Record<HeroAccent, string> = {
   kraft: "monogram-kraft",
 };
 
+const glyphs: Record<HeroGlyph, IconType> = {
+  box: TbPackage,
+};
+
 type Props = {
   name: string;
   status: ProjectStatus;
+  /** A prize the project won, shown under its name in the tooltip. */
+  award?: string;
   href: string;
   hero: HeroIcon;
   /** Normalised cursor offset from the hero centre, already spring-smoothed. */
@@ -62,6 +75,7 @@ type Props = {
 export function FloatingIcon({
   name,
   status,
+  award,
   href,
   hero,
   springX,
@@ -69,6 +83,7 @@ export function FloatingIcon({
 }: Props) {
   const reduceMotion = useReducedMotion();
   const { drift, accent } = hero;
+  const Glyph = hero.glyph ? glyphs[hero.glyph] : null;
 
   const parallaxX = useTransform(springX, (v) => v * hero.parallaxFactor);
   const parallaxY = useTransform(springY, (v) => v * hero.parallaxFactor);
@@ -101,7 +116,7 @@ export function FloatingIcon({
         <div className="group relative">
           <Link
             href={href}
-            aria-label={`${name} (${status})`}
+            aria-label={`${name}${award ? `, ${award}` : ""} (${status})`}
             className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <motion.div
@@ -125,7 +140,11 @@ export function FloatingIcon({
                   />
                 ) : (
                   <span className={`monogram-tile ${monogramClass[accent]}`}>
-                    {hero.monogram}
+                    {Glyph ? (
+                      <Glyph className="h-12 w-12" aria-hidden="true" />
+                    ) : (
+                      hero.monogram
+                    )}
                   </span>
                 )}
               </div>
@@ -133,7 +152,9 @@ export function FloatingIcon({
           </Link>
 
           <div
-            className={`pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100 ${
+            className={`pointer-events-none absolute whitespace-nowrap opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100 ${
+              hero.tooltipAlignStart ? "-left-4" : "left-1/2 -translate-x-1/2"
+            } ${
               hero.tooltipBelow ? "top-full mt-3" : "bottom-full mb-3"
             }`}
           >
@@ -145,6 +166,9 @@ export function FloatingIcon({
               <span className="text-sm font-semibold text-foreground">
                 {name}
               </span>
+              {award ? (
+                <span className="text-xs text-foreground/70">{award}</span>
+              ) : null}
               <span
                 className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusStyles[status]}`}
               >
@@ -152,8 +176,11 @@ export function FloatingIcon({
               </span>
             </div>
 
+            {/* Start-aligned tooltips keep the arrow over the 80px tile's centre. */}
             {hero.tooltipBelow ? null : (
-              <div className="mx-auto mt-1 h-2 w-2 -translate-y-1 rotate-45 border-b border-r border-[var(--border)] bg-[var(--surface)]" />
+              <div className={hero.tooltipAlignStart ? "ml-4 w-20" : undefined}>
+                <div className="mx-auto mt-1 h-2 w-2 -translate-y-1 rotate-45 border-b border-r border-[var(--border)] bg-[var(--surface)]" />
+              </div>
             )}
           </div>
         </div>

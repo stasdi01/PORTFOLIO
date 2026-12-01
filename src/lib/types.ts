@@ -35,7 +35,7 @@ export type Project = {
   year?: string;
   /** Short, true facts shown as chips (e.g. "Solo build"). Never invented metrics. */
   facts?: string[];
-  /** A prize the project won, shown as a small badge on the card. */
+  /** A prize the project won, shown on the card and the hero tooltip. */
   award?: string;
   liveUrl?: string;
   repoUrl?: string;
@@ -58,18 +58,28 @@ export type Project = {
 export type HeroAccent = "emerald" | "violet" | "blue" | "amber" | "teal" | "kraft";
 
 /**
+ * Line icon for a hero tile. A name rather than a component, because project
+ * data crosses from server to client components and must stay serialisable.
+ */
+export type HeroGlyph = "box";
+
+/**
  * A project rendered as a drifting icon in the hero. `iconSrc` is optional —
- * without it the icon renders as a monogram tile in the same glow.
+ * without it the icon renders as a glyph or monogram tile in the same glow.
  */
 export type HeroIcon = {
   iconSrc?: string;
-  /** Two or three letters shown when `iconSrc` is absent. */
-  monogram: string;
+  /** Line icon shown on the tile when `iconSrc` is absent. */
+  glyph?: HeroGlyph;
+  /** Two or three letters shown when `iconSrc` and `glyph` are absent. */
+  monogram?: string;
   accent: HeroAccent;
   /** Tailwind position utilities, e.g. "top-[14%] left-[7%]". */
   position: string;
   /** Places the tooltip under the icon instead of above it. */
   tooltipBelow?: boolean;
+  /** Starts the tooltip near the icon's left edge, for icons close to that side. */
+  tooltipAlignStart?: boolean;
   /** Ambient drift, in px and seconds, kept prime-ish so loops never sync up. */
   drift: {
     y: number;

@@ -50,7 +50,7 @@ export default function BoxOptimizerOpengraphImage() {
               backgroundColor: colors.accent,
             }}
           />
-          Winner · HackNorse 2026
+          First place · HackNorse 2026
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", fontSize: 120, lineHeight: 1 }}>
